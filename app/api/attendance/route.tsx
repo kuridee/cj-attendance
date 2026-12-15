@@ -20,12 +20,12 @@ function getRedisClient(): Redis {
 }
 
 // Balasan, Iloilo reference coordinates
-const ALLOWED_LAT = 11.472;
-const ALLOWED_LNG = 123.092;
+//const ALLOWED_LAT = 11.472;
+//const ALLOWED_LNG = 123.092;
 
 // Estancia, Iloilo reference coordinates
-// const ALLOWED_LAT = 11.455;
-// const ALLOWED_LNG = 123.152;
+const ALLOWED_LAT = 11.455;
+const ALLOWED_LNG = 123.152;
 
 // Allowed attendance radius: 5 kilometers
 const ALLOWED_RADIUS = 5000;
