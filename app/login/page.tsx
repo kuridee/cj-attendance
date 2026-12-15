@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import users from "../data/users.json";
@@ -15,6 +14,11 @@ export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
 
+    // Ensure button is never stuck disabled when returning from router cache
+    useEffect(() => {
+        setLoading(false);
+    }, []);
+
     const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -22,19 +26,19 @@ export default function LoginPage() {
         setLoading(true);
 
         const user = users.find(
-            (user) =>
-                user.username === username.trim() &&
-                user.password === password
+            (u) =>
+                u.username === username.trim() &&
+                u.password === password
         );
 
         if (user) {
-            router.push("/home");
+            // Change "/home" to "/" if your attendance page is app/page.tsx
+            router.replace("/home");
         } else {
             setError("Invalid username or password.");
             setLoading(false);
         }
     };
-
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F5F7FA] px-4 py-10">
 
