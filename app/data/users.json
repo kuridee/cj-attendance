@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "password": "admin123",
+    "role": "Administrator"
+  },
+  {
+    "id": 2,
+    "username": "bebet",
+    "password": "bebet",
+    "role": "Employee"
+  },
+  {
+    "id": 3,
+    "username": "raping",
+    "password": "raping",
+    "role": "Employee"
+  }
+]

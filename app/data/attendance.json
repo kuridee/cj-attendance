@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1797357240655,
+    "employee": "Bebet",
+    "date": "2026-12-15T17:54:00.610Z",
+    "ipAddress": "::1",
+    "location": {
+      "latitude": 11.48169112265579,
+      "longitude": 123.09928320310942
+    },
+    "distanceFromBalasan": 1338,
+    "status": "Present"
+  }
+]
