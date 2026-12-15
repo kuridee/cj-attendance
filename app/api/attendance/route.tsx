@@ -4,10 +4,20 @@ import { Redis } from "@upstash/redis";
 // Use a dedicated key prefix so it doesn't collide with your other project
 const ATTENDANCE_KEY = "attendance:records";
 
-const redis = new Redis({
-    url: (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL)!,
-    token: (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)!,
-});
+function getRedisClient(): Redis {
+    const url =
+        process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+    const token =
+        process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+
+    if (!url || !token) {
+        throw new Error(
+            "Missing Upstash Redis REST URL or Token in environment variables."
+        );
+    }
+
+    return new Redis({ url, token });
+}
 
 // Balasan, Iloilo reference coordinates
 const ALLOWED_LAT = 11.472;
@@ -73,6 +83,7 @@ function calculateDistance(
 
 export async function POST(request: NextRequest) {
     try {
+        const redis = getRedisClient();
         const body = await request.json();
         const { employee, latitude, longitude } = body;
 
@@ -178,7 +189,10 @@ export async function POST(request: NextRequest) {
         console.error("Attendance Error:", error);
 
         return NextResponse.json(
-            { message: "Failed to save attendance." },
+            {
+                message: "Failed to save attendance.",
+                detail: error instanceof Error ? error.message : String(error),
+            },
             { status: 500 }
         );
     }
@@ -186,6 +200,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
     try {
+        const redis = getRedisClient();
         const records = (await redis.get<AttendanceRecord[]>(ATTENDANCE_KEY)) ?? [];
 
         const sortedRecords = [...records].sort(
@@ -199,7 +214,10 @@ export async function GET() {
         console.error("Fetch Attendance Error:", error);
 
         return NextResponse.json(
-            { message: "Failed to load attendance records." },
+            {
+                message: "Failed to load attendance records.",
+                detail: error instanceof Error ? error.message : String(error),
+            },
             { status: 500 }
         );
     }
