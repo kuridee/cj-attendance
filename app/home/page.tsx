@@ -1,11 +1,10 @@
-
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
 interface AttendanceRecord {
-    id: number;
+    id: number | string;
     employee: string;
     date: string;
     status: string;
@@ -21,8 +20,12 @@ export default function Home() {
     const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
     const [fetching, setFetching] = useState(true);
 
-    // Load attendance records from JSON
-    const loadAttendance = useCallback(async () => {
+    // Load attendance records from API
+    const loadAttendance = useCallback(async (showLoader = false) => {
+        if (showLoader) {
+            setFetching(true);
+        }
+
         try {
             const response = await fetch("/api/attendance", {
                 method: "GET",
@@ -34,7 +37,6 @@ export default function Home() {
             if (response.ok) {
                 setAttendanceRecords(result.records || []);
             }
-
         } catch (error) {
             console.error("Unable to load attendance:", error);
         } finally {
@@ -44,7 +46,7 @@ export default function Home() {
 
     // Load records when page opens
     useEffect(() => {
-        loadAttendance();
+        loadAttendance(false);
     }, [loadAttendance]);
 
     const handleLogout = () => {
@@ -80,10 +82,10 @@ export default function Home() {
                         })
                     });
 
-                    const result = await response.json();
+                    const result = await response.json().catch(() => ({}));
 
                     if (!response.ok) {
-                        setMessage(result.message);
+                        setMessage(result.message || "Unable to record attendance.");
                         return;
                     }
 
@@ -91,9 +93,9 @@ export default function Home() {
                     setEmployee("");
 
                     // Refresh attendance tables
-                    await loadAttendance();
-
+                    await loadAttendance(false);
                 } catch (error) {
+                    console.error("Attendance submit error:", error);
                     setMessage("Unable to record attendance.");
                 } finally {
                     setLoading(false);
@@ -101,11 +103,7 @@ export default function Home() {
             },
             (error) => {
                 console.error("GPS Error:", error);
-
-                setMessage(
-                    "Location access is required to record attendance."
-                );
-
+                setMessage("Location access is required to record attendance.");
                 setLoading(false);
             },
             {
@@ -145,7 +143,6 @@ export default function Home() {
 
         return (
             <section className="overflow-hidden rounded-xl bg-white shadow-md">
-
                 <div className="border-b border-gray-200 p-5">
                     <div className="flex items-center justify-between">
                         <h3 className="text-lg font-bold text-gray-800">
@@ -159,31 +156,17 @@ export default function Home() {
                 </div>
 
                 <div className="overflow-x-auto">
-
                     <table className="w-full text-left text-sm">
-
                         <thead className="bg-gray-50 text-gray-600">
                             <tr>
-                                <th className="px-5 py-3 font-semibold">
-                                    #
-                                </th>
-
-                                <th className="px-5 py-3 font-semibold">
-                                    Date
-                                </th>
-
-                                <th className="px-5 py-3 font-semibold">
-                                    Time
-                                </th>
-
-                                <th className="px-5 py-3 font-semibold">
-                                    Status
-                                </th>
+                                <th className="px-5 py-3 font-semibold">#</th>
+                                <th className="px-5 py-3 font-semibold">Date</th>
+                                <th className="px-5 py-3 font-semibold">Time</th>
+                                <th className="px-5 py-3 font-semibold">Status</th>
                             </tr>
                         </thead>
 
                         <tbody className="divide-y divide-gray-100">
-
                             {fetching ? (
                                 <tr>
                                     <td
@@ -228,23 +211,17 @@ export default function Home() {
                                     </tr>
                                 ))
                             )}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             </section>
         );
     };
 
     return (
         <main className="min-h-screen bg-gray-100">
-
             {/* Header */}
             <header className="flex items-center justify-between bg-white p-6 shadow-sm">
-
                 <h1 className="text-xl font-bold text-gray-800">
                     Employee Attendance
                 </h1>
@@ -255,14 +232,11 @@ export default function Home() {
                 >
                     Logout
                 </button>
-
             </header>
 
             {/* Attendance Form */}
             <section className="flex justify-center px-4 py-12">
-
                 <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-
                     <h2 className="mb-2 text-2xl font-bold text-gray-800">
                         Employee Login
                     </h2>
@@ -273,7 +247,6 @@ export default function Home() {
 
                     {/* Employee Dropdown */}
                     <div className="mb-5">
-
                         <label className="mb-2 block text-sm font-medium text-gray-700">
                             Employee
                         </label>
@@ -296,9 +269,7 @@ export default function Home() {
 
                             <option value="Bebet">Bebet</option>
                             <option value="Raping">Raping</option>
-
                         </select>
-
                     </div>
 
                     {/* Message */}
@@ -316,21 +287,18 @@ export default function Home() {
                     >
                         {loading ? "Recording..." : "Login"}
                     </button>
-
                 </div>
-
             </section>
 
             {/* Attendance Records */}
             <section className="mx-auto max-w-6xl space-y-8 px-4 pb-12">
-
                 <div className="flex items-center justify-between">
                     <h2 className="text-2xl font-bold text-gray-800">
                         Attendance History
                     </h2>
 
                     <button
-                        onClick={loadAttendance}
+                        onClick={() => loadAttendance(true)}
                         disabled={fetching}
                         className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
                     >
@@ -343,9 +311,7 @@ export default function Home() {
 
                 {/* Raping Table */}
                 {renderAttendanceTable("Raping")}
-
             </section>
-
         </main>
     );
 }
